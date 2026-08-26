@@ -1,0 +1,45 @@
+{
+  "date": "2026-08-26",
+  "bench": "100mm L-Bracket",
+  "prompt": "Write Python CadQuery code for an L-bracket: two rectangular plates at a right angle, 100x100mm overall, 10mm thickness, named params, watertight, save STEP.",
+  "load_case": {
+    "constraint": "fixed base",
+    "force_N": 1000,
+    "direction": "downward",
+    "material": "steel",
+    "yield_mpa": 250
+  },
+  "mesh": {
+    "coarse_mm": 1.0,
+    "fine_mm": 0.75
+  },
+  "stress_values_mpa": {
+    "gpt4o_coarse_mm_1p0": 61.5,
+    "gpt4o_fine_mm_0p75": 83.8
+  },
+  "models_tested": [
+    {
+      "model": "GPT-4o",
+      "direct_pass": false,
+      "context_assisted_pass": true,
+      "primary_failure": "Sharp 90 degree corner causes stress singularity (61.5 -> 83.8 MPa)"
+    },
+    {
+      "model": "Claude 3.5 Sonnet",
+      "direct_pass": false,
+      "context_assisted_pass": false,
+      "primary_failure": "Generated 94MB deck / 2M+ elements; crashed ccx"
+    },
+    {
+      "model": "Gemini 1.5 Pro",
+      "direct_pass": false,
+      "context_assisted_pass": true,
+      "primary_failure": "Parametric syntax & boundary condition unit errors"
+    }
+  ],
+  "summary": {
+    "direct_passes": 0,
+    "context_assisted_passes": 2,
+    "solver_crashes": 1
+  }
+}

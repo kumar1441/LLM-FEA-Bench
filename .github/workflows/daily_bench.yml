@@ -1,0 +1,41 @@
+name: Daily Benchmark
+
+on:
+  schedule:
+    - cron: '0 12 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install cadquery
+          sudo apt-get update
+          sudo apt-get install -y gmsh
+          sudo apt-get install -y calculix-ccx
+
+      - name: Run daily benchmark
+        run: python scripts/run_daily.py
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+
+      - name: Auto-commit results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results/ DAILY_LOG.md README.md
+          git diff --cached --quiet || git commit -m "daily bench: $(date +%Y-%m-%d)"
+          git push
